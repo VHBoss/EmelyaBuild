@@ -85,15 +85,15 @@
     }
 
     const loader = document.createElement("script");
-    loader.src = "Build/BUILD.loader.js";
+    loader.src = "Build/EmelyaBuild.loader.js";
     loader.onerror = fail;
     loader.onload = async () => {
       try {
         await createUnityInstance(canvas, {
           arguments: [],
-          dataUrl: "Build/BUILD.data.br",
-          frameworkUrl: "Build/BUILD.framework.js.br",
-          codeUrl: "Build/BUILD.wasm.br",
+          dataUrl: "Build/EmelyaBuild.data.unityweb",
+          frameworkUrl: "Build/EmelyaBuild.framework.js.unityweb",
+          codeUrl: "Build/EmelyaBuild.wasm.unityweb",
           streamingAssetsUrl: "StreamingAssets",
           companyName: "Re.Games",
           productName: "EMELYA",
