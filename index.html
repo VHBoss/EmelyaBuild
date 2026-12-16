@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <title>Емеля</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; overflow: hidden; background: #192812; color: #fff3cc; font: bold 16px Arial, sans-serif }
+    canvas, #loading { position: fixed; inset: 0; width: 100%; height: 100% }
+    canvas { outline: none; touch-action: none }
+    #loading {
+      display: flex; justify-content: center; align-items: flex-end;
+      background: linear-gradient(transparent 36%, #15200655 57%, #0b1306ed),
+                  #263715 url("TemplateData/forest.webp") 29% 36% / cover;
+      transition: opacity .32s;
+    }
+    #loading.done { opacity: 0; pointer-events: none }
+    main {
+      width: min(81vw, 55vh, 440px); text-align: center;
+      margin-bottom: max(8vh, env(safe-area-inset-bottom));
+      text-shadow: 0 2px 3px #241304; position: relative;
+    }
+    h1 {
+      margin: 0 0 .11em; font: 900 min(19vw, 14vh, 112px)/1.1 Georgia, serif;
+      color: #ffdc72; letter-spacing: .025em;
+      -webkit-text-stroke: .055em #602706; paint-order: stroke fill;
+      text-shadow: 0 -.02em #fff7bf, 0 .04em #ce610c, 0 .075em #512105, 0 .09em .12em #281506;
+    }
+    #bar { position: relative; aspect-ratio: 507 / 95; background: url("TemplateData/frame.png") center / 100% 100% }
+    .track { position: absolute; inset: 22% 5.2%; border-radius: 100px; overflow: hidden; background: #39200d66 }
+    #fill {
+      width: 0; height: 100%; border-radius: inherit;
+      background: linear-gradient(#eaff95, #b0ec29 20%, #8acc10 49%, #6dab04 51%, #579402 85%, #a9d832);
+      box-shadow: inset 0 0 3px #405e0d; transition: width .16s linear;
+    }
+    #fill::after {
+      content: ""; display: block; width: 100%; height: 100%;
+      background: linear-gradient(115deg, transparent 40%, #ffffcf88, transparent 60%) 100% 0 / 300% 100%;
+      animation: sweep 2.4s infinite;
+    }
+    @keyframes sweep { to { background-position: 0 0 } }
+    #status { font-size: clamp(14px, 2.5vh, 20px); margin: .25em 0; font-variant-numeric: tabular-nums }
+    button { font: inherit; margin-top: .6em; background: #67330e; border: 2px solid #ffc155; border-radius: 2em; color: inherit; padding: .6em 1.4em; cursor: pointer }
+    @media (prefers-reduced-motion: reduce) {
+      #fill::after { animation: none }
+      #loading, #fill { transition: none }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
+  <div id="loading">
+    <main>
+      <h1>ЕМЕЛЯ</h1>
+      <div id="bar" role="progressbar" aria-label="Загрузка игры" aria-valuenow="0">
+        <div class="track"><div id="fill"></div></div>
+      </div>
+      <div id="status">Загрузка… 0%</div>
+      <button hidden id="retry">Повторить</button>
+    </main>
+  </div>
+  <script>
+    const canvas = document.getElementById("unity-canvas");
+    const loading = document.getElementById("loading");
+    const bar = document.getElementById("bar");
+    const fill = document.getElementById("fill");
+    const label = document.getElementById("status");
+    const retry = document.getElementById("retry");
+    retry.onclick = () => location.reload();
+
+    function progress(value) {
+      const percent = Math.floor(value * 100);
+      fill.style.width = percent + "%";
+      bar.setAttribute("aria-valuenow", percent);
+      label.textContent = (percent >= 90 ? "Запуск игры… " : "Загрузка… ") + percent + "%";
+    }
+
+    function fail(error) {
+      console.error(error);
+      bar.hidden = true;
+      label.setAttribute("role", "alert");
+      label.textContent = "Не удалось загрузить игру";
+      retry.hidden = false;
+    }
+
+    const loader = document.createElement("script");
+    loader.src = "Build/BUILD.loader.js";
+    loader.onerror = fail;
+    loader.onload = async () => {
+      try {
+        await createUnityInstance(canvas, {
+          arguments: [],
+          dataUrl: "Build/BUILD.data.br",
+          frameworkUrl: "Build/BUILD.framework.js.br",
+          codeUrl: "Build/BUILD.wasm.br",
+          streamingAssetsUrl: "StreamingAssets",
+          companyName: "Re.Games",
+          productName: "EMELYA",
+          productVersion: "0.1.0"
+        }, progress);
+        progress(1);
+        loading.classList.add("done");
+        setTimeout(() => loading.remove(), 350);
+      } catch (error) {
+        fail(error);
+      }
+    };
+    document.head.appendChild(loader);
+  </script>
+</body>
+</html>
