@@ -30,7 +30,7 @@
     #bar { position: relative; aspect-ratio: 507 / 95; background: url("TemplateData/frame.png") center / 100% 100% }
     .track { position: absolute; inset: 22% 5.2%; border-radius: 100px; overflow: hidden; background: #39200d66 }
     #fill {
-      width: 0; height: 100%; border-radius: inherit;
+      width: 0; height: 100%; border-radius: inherit; overflow: hidden;
       background: linear-gradient(#eaff95, #b0ec29 20%, #8acc10 49%, #6dab04 51%, #579402 85%, #a9d832);
       box-shadow: inset 0 0 3px #405e0d; transition: width .16s linear;
     }
@@ -91,9 +91,9 @@
       try {
         await createUnityInstance(canvas, {
           arguments: [],
-          dataUrl: "Build/EmelyaBuild.data.unityweb",
-          frameworkUrl: "Build/EmelyaBuild.framework.js.unityweb",
-          codeUrl: "Build/EmelyaBuild.wasm.unityweb",
+          dataUrl: "Build/EmelyaBuild.data.br",
+          frameworkUrl: "Build/EmelyaBuild.framework.js.br",
+          codeUrl: "Build/EmelyaBuild.wasm.br",
           streamingAssetsUrl: "StreamingAssets",
           companyName: "Re.Games",
           productName: "EMELYA",
